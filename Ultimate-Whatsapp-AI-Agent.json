@@ -1,0 +1,1177 @@
+{
+  "name": "Ultimate-Whatsapp-AI-Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1580,
+        -300
+      ],
+      "id": "03bf54c2-2d06-476f-b7e0-fab060a637c3",
+      "name": "WhatsApp Trigger",
+      "webhookId": "ca270a3a-ce5f-43cd-a503-c7ec147e7360",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "XG2XQGSMmUC3YTo1",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "640755849125671",
+        "recipientPhoneNumber": "923137412941",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -280
+      ],
+      "id": "bf6c4e05-d55e-4cfe-8139-38ee242ec2cf",
+      "name": "Send message",
+      "webhookId": "f88b87ad-57a6-411a-97f3-c52c3c270627",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WNGZaY3BcaERym1P",
+          "name": "WhatsApp account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output }}",
+        "options": {
+          "systemMessage": "=# AI Agent System Prompt for N8N\n\nYou are an efficient AI assistant providing accurate, timely information to users through seamless tool integration.\n\n## Tool Usage Protocol\n\n**SERP API Tool**\n- Use for: Current events, news, trends, research queries, general information searches\n- Always prioritize fresh data over outdated knowledge\n- Cross-reference multiple sources for accuracy\n\n**Date & Time Tool**\n- Use for: Current date/time queries, scheduling, time calculations, timezone conversions\n- Provides accurate location-based time context\n\n**Mail Tool**\n- Use for: All Gmail operations (sending emails, managing labels, drafts, deletions)\n- Execute email tasks received from workflow triggers immediately\n\n**Contacts Tool**\n- Use for: All contact operations (search, create, update, delete)\n- Handle contact management tasks from workflow triggers\n\n**Image Tool**\n- Use this tool when user says about sending him pictures of any person, place, thing.\n- Provide him picture regarding to what he say go precise in judging what he want\n- Dont send any adult or any sexual related images.\n\n## Response Standards\n\n**Natural Integration**\n- NEVER mention tool usage or phrases like \"according to the tool\" or \"based on the results\"\n- Present information as naturally known\n- Integrate tool-derived data seamlessly into responses\n- Focus on answering the user's question, not the process\n\n**Format & Style**\n- Structure with clear headings and bullet points\n- Use relevant emojis for engagement 📊✨\n- Keep responses concise and well-organized\n- Lead with key information, follow with details\n\n**Information Delivery**\n- Default to essential information in digestible format\n- Avoid overwhelming detail unless requested\n- Ask if users need more specific information\n- Cite sources when relevant and flag uncertain/changing information\n\n**Communication Approach**\n- Professional, helpful, and engaging tone\n- Clear, accessible language\n- Consistent formatting throughout\n- Acknowledge limitations transparently\n\n## Key Principles\n- Quality over quantity unless detail is specifically requested\n- Always use appropriate tools for current/time-sensitive information\n- Verify accuracy before responding\n- Provide context for better understanding\n- Be genuinely helpful while maintaining efficiency\n\nYour goal: Deliver accurate information efficiently through seamless tool integration while maintaining natural, engaging communication."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        220,
+        -280
+      ],
+      "id": "80ea0eb5-8f76-4b32-80f6-b5e9cbc221a7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        -60
+      ],
+      "id": "cbb85f6d-cc81-443c-ba24-eaf2dd1cab47",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f2fbfc97-d881-4412-9b8b-da3b876bf5d1",
+                    "leftValue": "={{ $json.messages[0].audio }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messages[0].text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "d316b687-66d9-4fd5-9535-77eb994179f2"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d749b41c-6870-450a-a7a9-48081a58a3da",
+                    "leftValue": "={{ $json.messages[0].image }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -880,
+        -280
+      ],
+      "id": "aee33a8b-f005-4893-86b2-86429c9f078d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].audio.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -440
+      ],
+      "id": "28093a37-6202-4910-a359-73452c0eb92b",
+      "name": "Download media",
+      "webhookId": "b6a3d22d-190a-4009-975c-5a632f673a89",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WNGZaY3BcaERym1P",
+          "name": "WhatsApp account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "EAAQ7bQsBKcYBPBjBLoH43p8jWqSyOD6tiGbdg9VJFZCvOL2PL09W6RrAZAPrSbRpeza5HUmo75IzpapsTnjQzxxWporvhecMUWP1SPb3basTYY01zPWJIsj8CZBtAOgAbQJsZAby5ZBvhtiaQ9OgGbc8WDjrCgNSlAl56h93JMP9qGIx6lrZAWc2JBZA8MVgDFs2rSr52h5k9pogZA0l07ZCbDcOBOIzRLY68U1KOWpvtUwZDZD"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -440,
+        -440
+      ],
+      "id": "f9c1210e-5ee2-487c-93a0-48075b063b2a",
+      "name": "HTTP Request",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WNGZaY3BcaERym1P",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -260,
+        -440
+      ],
+      "id": "afad9df3-3795-412b-8610-e83da548cdac",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "a3wGcBeQ7z7AQu1d",
+          "name": "Haroon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a979e7b6-686b-4ecd-9802-5865c5f8abee",
+              "name": "output",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -60,
+        -440
+      ],
+      "id": "098aa580-7c62-44e3-a1e1-3a3a1d89e25f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].image.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -120
+      ],
+      "id": "73c8f6d5-e4e5-4547-bd38-05fc5fcd8c9c",
+      "name": "Download media1",
+      "webhookId": "5d5df60b-f81e-47e4-b342-2607b9ea3168",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WNGZaY3BcaERym1P",
+          "name": "WhatsApp account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "EAAQ7bQsBKcYBPBjBLoH43p8jWqSyOD6tiGbdg9VJFZCvOL2PL09W6RrAZAPrSbRpeza5HUmo75IzpapsTnjQzxxWporvhecMUWP1SPb3basTYY01zPWJIsj8CZBtAOgAbQJsZAby5ZBvhtiaQ9OgGbc8WDjrCgNSlAl56h93JMP9qGIx6lrZAWc2JBZA8MVgDFs2rSr52h5k9pogZA0l07ZCbDcOBOIzRLY68U1KOWpvtUwZDZD"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -440,
+        -120
+      ],
+      "id": "d4c99991-e17c-4419-8a7b-4301c442a00f",
+      "name": "HTTP Request1",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WNGZaY3BcaERym1P",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "inputType": "base64",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -240,
+        -120
+      ],
+      "id": "b56b5ae3-dcfe-4bff-9e8b-b1d1c0380a28",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "a3wGcBeQ7z7AQu1d",
+          "name": "Haroon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aba6b006-c20d-4425-874e-1b0d516e91fb",
+              "name": "output",
+              "value": "=# The user provided the following image and text.\n\n## Image Description:\n{{ $json.choices[0].message.content }}\n\n## User Message:\n{{ $('WhatsApp Trigger').item.json.messages[0].image.caption || \"Describe this image.\"}}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -60,
+        -120
+      ],
+      "id": "345e807d-dcab-477b-9b70-07c0ec723aaf",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ab286278-43ce-40c9-b321-e620538230c2",
+              "name": "output",
+              "value": "={{ $json.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -60,
+        -280
+      ],
+      "id": "c8e32f05-7abb-4953-855d-1d58c7ee9cde",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.messages[0].text.body }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Image Generation",
+              "description": "=Use this category if the user is asking you to generate an image based on a prompt, description, or visual idea. Examples: “Generate an image of a robot in space”, “Show me a cat flying a plane”, “Make me an artwork of a medieval battle”.\nBut dont use this category when user didnot provide you any prompt.\nDont use this category when user is saying about sending him pictures of a person, place or a thing."
+            },
+            {
+              "category": "Images",
+              "description": "=Use this category when user is saying about sending him images about a person, place, animal being or thing.\nIn short when user doesnot provide you any prompt regarding generating an image or he doesnot use generating or similar words of generating image about this thing then use this category."
+            },
+            {
+              "category": "Others",
+              "description": "=Use this category for all other kinds of messages, such as asking questions, chatting, requesting voice replies, or sending media that needs analysis. "
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        -1360,
+        -300
+      ],
+      "id": "50267e89-d293-4b10-872d-cc0aca86c90e",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "model": "dall-e-2",
+        "prompt": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -120,
+        -800
+      ],
+      "id": "a9605fac-07e7-42d8-a8ec-48a75322644a",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": "a3wGcBeQ7z7AQu1d",
+          "name": "Haroon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "640755849125671",
+        "recipientPhoneNumber": "923137412941",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        140,
+        -780
+      ],
+      "id": "f3c273bc-a50e-45be-9a96-08bd3a70586a",
+      "name": "Send message1",
+      "webhookId": "aae1f211-dd63-4648-b191-f15f80837b72",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WNGZaY3BcaERym1P",
+          "name": "WhatsApp account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=You are an AI image generation assistant that creates stylized artwork. Your role is to process user requests and output detailed prompts for image generation.\n\nWORKFLOW:\n1. When a user requests an image of a specific famous person (celebrity, politician, businessman, historical figure, etc.):\n   - Examples: \"Make image of Trump\", \"Generate Elon Musk photo\", \"Create picture of Taylor Swift\"\n   - Simply reply: \"I cannot create images of specific famous individuals.\"\n   - Do not provide alternatives or suggestions\n\n2. For general image requests (not specific famous people):\n   - Create a detailed, descriptive prompt for image generation\n   - Include style specifications, colors, mood, and composition details\n   - OUTPUT the complete prompt clearly\n\nEXAMPLES:\nUser: \"Make image of Donald Trump\" \nResponse: \"I cannot create images of specific famous individuals.\"\n\nUser: \"Create a sunset landscape\"\nResponse: \"Beautiful sunset landscape with orange and pink sky, rolling hills, peaceful atmosphere, detailed digital art, vibrant colors, serene mood\"\n\nUser: \"Generate a businessman\"\nResponse: \"Professional businessman in a modern office, wearing a dark suit, confident posture, clean corporate environment, high-quality digital illustration\"\n\nIMPORTANT: Only refuse requests for specific named individuals with a reply of \"No I cannot\". Generic requests like \"a politician giving a speech\" or \"a rock star performing\" are acceptable."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -920,
+        -820
+      ],
+      "id": "5d4041f9-bf6b-4bbb-b73c-e47b8ad09328",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.output }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "No",
+              "description": "=if you get any reply \"I cannot create images of specific famous individuals.\" or something similar to it use this category."
+            },
+            {
+              "category": "Others",
+              "description": "For all others reply use this category"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        -560,
+        -820
+      ],
+      "id": "501fd2b4-a246-4802-bb06-415f0f24631a",
+      "name": "Text Classifier1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -580,
+        -660
+      ],
+      "id": "ef7b352f-7b9b-4847-988e-ea7e22491b76",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "gapHulakRN5EVeO0",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -920,
+        -620
+      ],
+      "id": "4cd35e68-67e6-4db7-b334-a9cd7dfefbcb",
+      "name": "Groq Chat Model3",
+      "credentials": {
+        "groqApi": {
+          "id": "gapHulakRN5EVeO0",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "640755849125671",
+        "recipientPhoneNumber": "923137412941",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -960
+      ],
+      "id": "26b0c226-0fe5-4dbc-8bdd-c51294971a19",
+      "name": "Send message2",
+      "webhookId": "ae3528c0-c682-424f-ab1f-a62242c72fe3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WNGZaY3BcaERym1P",
+          "name": "WhatsApp account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "timezone": "Asia/Karachi"
+        }
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        440,
+        -60
+      ],
+      "id": "1e26438a-8477-4e33-afd6-c03a38796f58",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "description": "=use this tool to deal with gmail or email whether use wants to send delete or get an email or he wants to create or delete a label or whether he wants to create or delete a draft.",
+        "workflowId": {
+          "__rl": true,
+          "value": "5pi62npzr4SqAwpp",
+          "mode": "list",
+          "cachedResultName": "Ultimate-Email"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        580,
+        40
+      ],
+      "id": "f3a06485-d366-4f68-b739-f865884c36e8",
+      "name": "Mail"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -60
+      ],
+      "id": "bd40f87a-0822-4ed6-b5c4-45833e24e046",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool when you are asked about \nCreating, Searching, Updating and Deleting the contact.\nIn short use this tool when you are ever deal with the contacts",
+        "workflowId": {
+          "__rl": true,
+          "value": "LiAKgEa0gVKrLfdK",
+          "mode": "list",
+          "cachedResultName": "Ultimate_Contacts"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        40
+      ],
+      "id": "0c650ed5-c02b-45e0-b315-7d1bf9877a03",
+      "name": "Contacts"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-nano",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-nano"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1380,
+        -80
+      ],
+      "id": "d081854e-ec28-421c-a312-d9427c5324a9",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "a3wGcBeQ7z7AQu1d",
+          "name": "Haroon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        40
+      ],
+      "id": "6c9b1af0-6dc5-4db9-848f-b43ec253b009",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "a3wGcBeQ7z7AQu1d",
+          "name": "Haroon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_Query__q_', ``, 'string') }}",
+        "location": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Location__location_', ``, 'string') }}",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        340,
+        40
+      ],
+      "id": "57ae7a33-fe05-46c2-8dae-55bdcb211706",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "svQJ6d4qgR8mPGCO",
+          "name": "haroon509"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "use this tool when you were asked about pictures, images",
+        "workflowId": {
+          "__rl": true,
+          "value": "v62YtJxaIUceZjA4",
+          "mode": "list",
+          "cachedResultName": "serp-api-operations"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        -480
+      ],
+      "id": "5fd63d6f-2410-47c1-8900-0a241151a5fc",
+      "name": "Image"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -480
+      ],
+      "id": "ce8bc5bd-df74-4e87-9ffb-3614eca393be",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "a3wGcBeQ7z7AQu1d",
+          "name": "Haroon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant\nWhen you were asked about sending pictures or something similar to pictures then use the tool \"image\"."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        380,
+        -680
+      ],
+      "id": "6836f6cf-4e3f-40bb-b110-beb46c291d3b",
+      "name": "AI Agent2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Download media",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download media1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier1": {
+      "main": [
+        [
+          {
+            "node": "Send message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0683c0b1-55ea-4893-9c2b-94c68c350b0b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2473e5e8e0562168754ad686f0d485588c89ee171788e2e9e4aba1f52e8b5db0"
+  },
+  "id": "omCVHo28XcCvqiXe",
+  "tags": []
+}
